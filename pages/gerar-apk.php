@@ -418,11 +418,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // ── dtunnelmod.json: IDÉNTICO al JSON de "Copiar Credenciales" del perfil ─────
         // Este archivo es lo que la app lee para saber a qué servidor conectarse
         $dtJson = [
-            'cdn'        => "{$apiEndpoint}?type=cdn&uuid={$userUuidFinal}",
-            'category'   => "{$apiEndpoint}?type=category&uuid={$userUuidFinal}",
-            'app_config' => "{$apiEndpoint}?type=config&uuid={$userUuidFinal}",
-            'app_layout' => "{$apiEndpoint}?type=layout&uuid={$userUuidFinal}",
-            'app_text'   => "{$apiEndpoint}?type=text&uuid={$userUuidFinal}",
+            'cdn'        => "{$apiEndpoint}?type=cdn&uuid={$userUuidFinal}&format=wrapped",
+            'category'   => "{$apiEndpoint}?type=category&uuid={$userUuidFinal}&format=wrapped",
+            'app_config' => "{$apiEndpoint}?type=config&uuid={$userUuidFinal}&format=wrapped",
+            'app_layout' => "{$apiEndpoint}?type=layout&uuid={$userUuidFinal}&format=wrapped",
+            'app_text'   => "{$apiEndpoint}?type=text&uuid={$userUuidFinal}&format=wrapped",
             'credits'    => '@El_NeNe_Sando',
             'channel'    => '@El_NeNe_Sando',
             'group'      => '@El_NeNe_Sando',
@@ -692,9 +692,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $finalCats = array_values($catByName);
 
             // ── PASO 2: AHORA SÍ escribir config.json (con category.id rellenado) ──
-            // RAW ARRAY (mismo formato que endpoint app_config del SDK)
+            // SUPER Lite/Pro: probar el mismo wrapper {"content":[...]} que ya funciona con app_config.json.
             $allFiles['assets/config.json'] = json_encode(
-                array_values($userConfigsLocal ?: []),
+                ['content' => array_values($userConfigsLocal ?: [])],
                 JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
             );
 
@@ -705,29 +705,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // ── PASO 4: user_id.txt — NUNCA MODIFICAR ───────────────────────
             // Token binario interno del APK base. Se preserva tal cual estaba.
 
-            // ── PASO 5: category.json + cdn.json (RAW ARRAY) ────────────────
+            // ── PASO 5: category.json + cdn.json (wrapper content) ────────────────
             $allFiles['assets/category.json'] = json_encode(
-                $finalCats, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                ['content' => array_values($finalCats ?: [])], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
             );
             $allFiles['assets/cdn.json'] = json_encode(
-                array_values($userCdn ?: []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                ['content' => array_values($userCdn ?: [])], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
             );
 
             $defaultTexts = [
                 ['label'=>'LBL_BTN_START','text'=>'INICIAR'],['label'=>'LBL_BTN_STOPPING','text'=>'PARANDO'],
                 ['label'=>'LBL_BTN_STOP','text'=>'PARAR'],['label'=>'LBL_BTN_RECONNECT','text'=>'RECONECTAR'],
                 ['label'=>'LBL_DISCONNECTED','text'=>'<b>Desconectado</b>'],['label'=>'LBL_RECORD','text'=>'REGISTRO'],
-                ['label'=>'LBL_CHOOSE_CONFIG','text'=>'ESCOLHA UMA CONFIGURAÇÃO'],['label'=>'LBL_UUID','text'=>'UUID V2Ray'],
-                ['label'=>'LBL_USERNAME','text'=>'Nome de usuário'],['label'=>'LBL_PASSWORD','text'=>'Senha'],
+                ['label'=>'LBL_CHOOSE_CONFIG','text'=>'ELIJA UNA CONFIGURACIÓN'],['label'=>'LBL_UUID','text'=>'UUID V2Ray'],
+                ['label'=>'LBL_USERNAME','text'=>'Nombre de usuario'],['label'=>'LBL_PASSWORD','text'=>'Contraseña'],
                 ['label'=>'LBL_UUID_INVALID','text'=>'UUID inválido'],['label'=>'LBL_USERNAME_INVALID','text'=>'Nome de usuário inválido'],
                 ['label'=>'LBL_PASSWORD_INVALID','text'=>'Senha inválida'],
                 ['label'=>'LBL_USERNAME_PASSWORD_INVALID','text'=>'Por favor, preencha o usuário e senha'],
-                ['label'=>'LBL_CONFIG_TITLE','text'=>'Configuração'],['label'=>'LBL_INITIALIZING_APP','text'=>'Inicializando aplicação'],
-                ['label'=>'LBL_CONFIG_LOADED','text'=>'Configuração carregada'],
-                ['label'=>'LBL_SEARCHING_FOR_UPDATES','text'=>'Procurando atualizações'],
-                ['label'=>'LBL_CONFIG_UPDATED','text'=>'Configurações atualizadas com sucesso'],
-                ['label'=>'LBL_APP_CONFIG_UPDATED','text'=>'Configurações do app atualizadas com sucesso'],
-                ['label'=>'LBL_APP_TEXT_UPDATED','text'=>'Textos do app atualizados com sucesso'],
+                ['label'=>'LBL_CONFIG_TITLE','text'=>'Configuración'],['label'=>'LBL_INITIALIZING_APP','text'=>'Inicializando aplicación'],
+                ['label'=>'LBL_CONFIG_LOADED','text'=>'Configuración cargada'],
+                ['label'=>'LBL_SEARCHING_FOR_UPDATES','text'=>'Buscando actualizaciones'],
+                ['label'=>'LBL_CONFIG_UPDATED','text'=>'Configuraciones actualizadas con éxito'],
+                ['label'=>'LBL_APP_CONFIG_UPDATED','text'=>'Configuraciones de la app actualizadas con éxito'],
+                ['label'=>'LBL_APP_TEXT_UPDATED','text'=>'Textos de la app actualizados con éxito'],
                 ['label'=>'LBL_CONFIG_NOT_SUPPORTED','text'=>'Parece que essa configuração não é suportada neste aplicativo'],
                 ['label'=>'LBL_ERROR_ESTABLISHING_CONNECTION_SSH','text'=>'<b>Erro ao estabelecer conexão SSH</b>'],
                 ['label'=>'LBL_RECONNECTION_PROCESS','text'=>'Processo de reconexão'],['label'=>'LBL_RECONNECTING_IN','text'=>'Reconectando em: %ss'],
@@ -738,8 +738,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ['label'=>'LBL_DNS_SERVER_INFO','text'=>'Servidor DNS: %s'],['label'=>'LBL_ROUTES_INFO_INCL','text'=>'Rotas: %s'],
                 ['label'=>'LBL_ROUTES_INFO_EXCL','text'=>'Rotas excluídas: %s'],
                 ['label'=>'LBL_INVALID_CONFIG_OVPN','text'=>'Configuração OVPN inválida'],['label'=>'LBL_ERROR','text'=>'Erro: %s'],
-                ['label'=>'LBL_CONFIG_NOT_FOUND_TITLE','text'=>'Configuração não encontrada'],
-                ['label'=>'LBL_CONFIG_NOT_FOUND_TEXT','text'=>'Nenhuma configuração encontrada'],
+                ['label'=>'LBL_CONFIG_NOT_FOUND_TITLE','text'=>'Configuración no encontrada'],
+                ['label'=>'LBL_CONFIG_NOT_FOUND_TEXT','text'=>'No se encontró ninguna configuración'],
                 ['label'=>'LBL_STOP_APPLICATION','text'=>'Para continuar, para a aplicação'],
                 ['label'=>'LBL_FINGERPRINT','text'=>'<b>Impressão digital: %s</b>'],['label'=>'LBL_AUTHENTICATING','text'=>'Autenticando...'],
                 ['label'=>'LBL_AUTHENTICATION_SUCCESS','text'=>'<b>Autenticação realizada com sucesso</>'],

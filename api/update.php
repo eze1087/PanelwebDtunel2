@@ -15,6 +15,7 @@ header('Pragma: no-cache');
 
 $type = $_GET['type'] ?? '';
 $uuid = $_GET['uuid'] ?? ($_GET['user'] ?? '');
+$format = strtolower($_GET['format'] ?? 'raw');
 
 if (empty($type) || empty($uuid)) {
     echo json_encode([]);
@@ -79,6 +80,15 @@ function cleanItems($items) {
 
 function loadJson($path) {
     return file_exists($path) ? (json_decode(file_get_contents($path), true) ?: []) : [];
+}
+
+
+function sendPayload($payload, $format = 'raw') {
+    if ($format === 'wrapped') {
+        echo json_encode(['content' => $payload], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    } else {
+        echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
 }
 
 switch ($type) {
@@ -146,7 +156,7 @@ switch ($type) {
         }
         unset($cfg);
 
-        echo json_encode(cleanItems($filtered), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        sendPayload(cleanItems($filtered), $format);
         break;
 
     case 'category':
@@ -158,7 +168,7 @@ switch ($type) {
         usort($filtered, function($a, $b) {
             return ((int)($a['sorter'] ?? 1)) - ((int)($b['sorter'] ?? 1));
         });
-        echo json_encode(cleanItems($filtered), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        sendPayload(cleanItems($filtered), $format);
         break;
 
     case 'cdn':
@@ -167,7 +177,7 @@ switch ($type) {
             return strtolower($c['user_email'] ?? '') === strtolower($userEmail)
                 && strtoupper($c['status'] ?? 'ACTIVE') === 'ACTIVE';
         }));
-        echo json_encode(cleanItems($filtered), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        sendPayload(cleanItems($filtered), $format);
         break;
 
     case 'layout':
@@ -188,7 +198,7 @@ switch ($type) {
                 }
             }
         }
-        echo json_encode($layoutData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        sendPayload($layoutData, $format);
         break;
 
     case 'text':
@@ -207,13 +217,13 @@ switch ($type) {
         }
 
         if (!empty($userTexts) && isset($userTexts[0]['label'])) {
-            echo json_encode($userTexts, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            sendPayload($userTexts, $format);
         } else {
             $arr = [];
             foreach ($userTexts as $label => $text) {
                 $arr[] = ['label' => $label, 'text' => $text];
             }
-            echo json_encode($arr, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            sendPayload($arr, $format);
         }
         break;
 

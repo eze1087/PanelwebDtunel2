@@ -56,3 +56,9 @@ mucho más fácil de leer y profesional.
 
 ## v1.0.54 — 2026-05-10
 - Configs/layout/text a raw array (parcial — bug de orden de ops)
+
+
+v1.0.59
+- SUPER Lite/Pro experimental: config/category/cdn/layout/text update endpoints use format=wrapped.
+- config.json/category.json/cdn.json written with wrapper {"content":[...]} for SUPER Lite/Pro compatibility test.
+- Several default labels changed from PT-BR to ES.
